@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Löschen bestätigen{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  <div class="page-head"><div><h1>Bist du sicher?</h1></div></div>
+  <section class="card form-card">
+    {% if food %}
+      <p>„<strong>{{ food.name }}</strong>“ wirklich löschen?
+        {% if used %}Dabei {% if used == 1 %}wird der zugehörige Eintrag{% else %}werden {{ used }} zugehörige Einträge{% endif %} in der Tagesübersicht ebenfalls entfernt.{% endif %}
+        Das lässt sich nicht rückgängig machen.</p>
+      <form action="{{ url_for('delete_food', food_id=food.id) }}" method="post">
+        <div class="dialog-actions left">
+          <a href="{{ url_for('lebensmittel') }}" class="btn btn-ghost">Abbrechen</a>
+          <button type="submit" class="btn btn-danger">Löschen</button>
+        </div>
+      </form>
+    {% else %}
+      <p>Eintrag wirklich löschen? Das lässt sich nicht rückgängig machen.</p>
+      <form action="{{ url_for('delete_log', log_id=log_id) }}" method="post">
+        <div class="dialog-actions left">
+          <a href="{{ url_for('index') }}" class="btn btn-ghost">Abbrechen</a>
+          <button type="submit" class="btn btn-danger">Löschen</button>
+        </div>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

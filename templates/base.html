@@ -13,18 +13,18 @@
 </head>
 <body>
   <!-- Stores the name of the current route (which @app.route is active in app.py) -->
-  {% set ep = request.endpoint %}
+  {% set current_ep = request.endpoint %}
 
   <header class="topbar">
     <!-- Logo or website name in the top left -->
     <a class="brand" href="{{ url_for('index') }}">
       <i class="bi bi-clock"></i><span>Kalorien- &amp; Proteinzähler</span>
     </a>
-    <nav class="topnav">
-      <!-- When on index.html, the link becomes "active" (highlighted) -->
-      <a href="{{ url_for('index') }}" class="{{ 'active' if ep == 'index' }}">Tagesübersicht</a>
-      <a href="{{ url_for('lebensmittel') }}" class="{{ 'active' if ep in ('lebensmittel', 'edit_food') }}">Lebensmittel</a>
-      <a href="{{ url_for('profil') }}" class="{{ 'active' if ep == 'profil' }}">Profil &amp; Ziele</a>
+    <nav class="topnav" aria-label="Hauptnavigation">
+    <!-- When on index.html, the link becomes "active" (highlighted) -->
+      <a href="{{ url_for('index') }}" class="{{ 'active' if current_ep == 'index' }}">Tagesübersicht</a>
+      <a href="{{ url_for('lebensmittel') }}" class="{{ 'active' if current_ep in ('lebensmittel', 'edit_food') }}">Lebensmittel</a>
+      <a href="{{ url_for('profil') }}" class="{{ 'active' if current_ep == 'profil' }}">Profil &amp; Ziele</a>
     </nav>
   </header>
 
@@ -34,19 +34,19 @@
   </main>
 
   <!-- Bottom mobile navigation -->
-  <nav class="bottomnav">
-    <a href="{{ url_for('index') }}" class="{{ 'active' if ep == 'index' }}">
+  <nav class="bottomnav" aria-label="Hauptnavigation mobil">
+    <a href="{{ url_for('index') }}" class="{{ 'active' if current_ep == 'index' }}">
       <i class="bi bi-bar-chart"></i><span>Übersicht</span>
     </a>
-    <a href="{{ url_for('lebensmittel') }}" class="{{ 'active' if ep in ('lebensmittel', 'edit_food') }}">
+    <a href="{{ url_for('lebensmittel') }}" class="{{ 'active' if current_ep in ('lebensmittel', 'edit_food') }}">
       <i class="bi bi-list"></i><span>Lebensmittel</span>
     </a>
-    <a href="{{ url_for('profil') }}" class="{{ 'active' if ep == 'profil' }}">
+    <a href="{{ url_for('profil') }}" class="{{ 'active' if current_ep == 'profil' }}">
       <i class="bi bi-person"></i><span>Profil</span>
     </a>
   </nav>
 
-  <div class="feedbacks">
+  <div class="feedback-list" aria-live="polite">
     <!-- Fetches messages stored via flash() in app.py -->
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}

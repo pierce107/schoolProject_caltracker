@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{% if food %}{{ food.name }} eintragen{% else %}Eintrag hinzufügen{% endif %}{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  {% if food %}
+    <a class="back-link" href="{{ url_for('lebensmittel', q=q or None) }}"><i class="bi bi-chevron-left"></i> Zurück zu Lebensmittel</a>
+    <div class="page-head">
+      <div>
+        <h1>{{ food.name }} eintragen</h1>
+        <p class="muted"><span class="kcal">{{ food.calories|de_int }} kcal</span> · <span class="prot">{{ food.protein|de_dec }} g Protein</span> pro 100 g</p>
+      </div>
+    </div>
+  {% else %}
+    <a class="back-link" href="{{ url_for('index', date=log_date) }}"><i class="bi bi-chevron-left"></i> Zurück zur Tagesübersicht</a>
+    <div class="page-head"><div><h1>Eintrag hinzufügen</h1></div></div>
+  {% endif %}
+
+  <section class="card form-card">
+    <form action="{{ url_for('add_log') }}" method="post" autocomplete="off">
+      {% if food %}
+        <input type="hidden" name="food_id" value="{{ food.id }}">
+        <input type="hidden" name="back" value="lebensmittel">
+        <input type="hidden" name="q" value="{{ q }}">
+      {% else %}
+        <label class="field">
+          <span>Lebensmittel</span>
+          <input type="text" name="food_name" list="add-food-list" placeholder="Gespeichertes Lebensmittel suchen …" required>
+          <datalist id="add-food-list">
+            {% for item in foods %}<option value="{{ item.name }}">{{ item.calories }} kcal / 100 g</option>{% endfor %}
+          </datalist>
+        </label>
+      {% endif %}
+
+      <div class="field-row">
+        <label class="field">
+          <span>Menge (g)</span>
+          <input type="number" name="amount" value="{{ amount or 100 }}" min="1" max="10000" inputmode="numeric" required>
+        </label>
+        <label class="field">
+          <span>Mahlzeit</span>
+          <select name="meal">
+            {% for m in meal_names %}<option value="{{ m }}" {{ 'selected' if m == selected_meal }}>{{ m }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Datum</span>
+        <input type="date" name="date" value="{{ log_date }}" required>
+      </label>
+
+      {% if preview %}
+        <p class="preview">Bei {{ amount }} g: <b class="kcal">{{ preview.kcal|de_int }} kcal</b> · <b class="prot">{{ preview.protein|de_dec }} g Protein</b></p>
+      {% endif %}
+
+      <div class="dialog-actions left">
+        <a href="{% if food %}{{ url_for('lebensmittel', q=q or None) }}{% else %}{{ url_for('index', date=log_date) }}{% endif %}" class="btn btn-ghost">Abbrechen</a>
+        <button type="submit" class="btn btn-primary">{% if food %}Eintragen{% else %}Hinzufügen{% endif %}</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

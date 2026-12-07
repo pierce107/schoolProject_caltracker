@@ -2,24 +2,25 @@
 {% block title %}Tagesübersicht{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div>
-        <p class="todays-date">
-            <span class="only-desktop">{{ date_long }}</span>
-            <span class="only-mobile">{{ date_short }}</span>
-        </p>
-        <h1>{{ heading }}</h1>
-    </div>
-    <div class="date-nav">
-        <a class="icon_btn" href="{{ url_for('index', date=prev_date) }}"><i class=bi bi-chevron-left></i></a>
-        {% if is_today %}
-            <span class="btn btn-ghost is-disabled only-desktop">Heute</span>
-        {% else %}
-            <a class="btn btn-ghost only-desktop" href=" {{ url_for('index') }}">Heute</a>
-        {% endif %}
-        <a class="icon_btn" href="{{ url_for('index', date=next_date) }}"><i class="bi bi-chevron-right"></i></a>
-    </div>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">
+      <span class="only-desktop">{{ date_long }}</span>
+      <span class="only-mobile">{{ date_short }}</span>
+    </p>
+    <h1>{{ heading }}</h1>
+  </div>
+  <div class="date-nav">
+    <a class="icon-btn" href="{{ url_for('index', date=prev_date) }}" aria-label="Vorheriger Tag"><i class="bi bi-chevron-left"></i></a>
+    {% if is_today %}
+      <span class="btn btn-ghost is-disabled only-desktop" aria-disabled="true">Heute</span>
+    {% else %}
+      <a class="btn btn-ghost only-desktop" href="{{ url_for('index') }}">Heute</a>
+    {% endif %}
+    <a class="icon-btn" href="{{ url_for('index', date=next_date) }}" aria-label="Nächster Tag"><i class="bi bi-chevron-right"></i></a>
+  </div>
 </div>
+
 <section class="stats">
   <article class="card stat stat-kcal {{ 'over' if kcal.over }}">
     <div class="stat-top">
@@ -55,4 +56,104 @@
     </div>
   </article>
 </section>
+
+<div class="overview-grid">
+  <section class="card meals-card">
+    <h2 class="card-title">{% if is_today %}Heutige Mahlzeiten{% else %}Mahlzeiten{% endif %}</h2>
+    {% for meal in meals %}
+      <div class="meal">
+        <div class="meal-head">
+          <div>
+            <h3>{{ meal.name }}</h3>
+            <p class="meal-sum">
+              {% if meal.logs %}{{ meal.kcal|de_int }} kcal · {{ meal.protein|de_dec }} g Protein{% else %}Noch nichts erfasst{% endif %}
+            </p>
+          </div>
+          <a class="round-btn" href="{{ url_for('index', date=current_date, meal=meal.name) }}#add-sheet"
+             aria-label="Lebensmittel zu {{ meal.name }} hinzufügen"><i class="bi bi-plus-lg"></i></a>
+        </div>
+        {% if meal.logs %}
+          <ul class="entries">
+            {% for log in meal.logs %}
+              <li class="entry">
+                <div class="entry-name">
+                  <strong>{{ log.name }}</strong>
+                  <span class="muted">{{ log.amount_g }} g</span>
+                </div>
+                <span class="num kcal">{{ log.kcal|de_int }} kcal</span>
+                <span class="num prot">{{ log.prot|de_dec }} g</span>
+                <div class="entry-actions">
+                  <a class="icon-btn sm" title="Menge ändern" aria-label="{{ log.name }} bearbeiten"
+                     href="{{ url_for('edit_log', log_id=log.id) }}"><i class="bi bi-pencil"></i></a>
+                  <a class="icon-btn sm" title="Löschen" aria-label="{{ log.name }} löschen"
+                     href="{{ url_for('delete_log', log_id=log.id) }}"><i class="bi bi-trash"></i></a>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </section>
+
+  <aside class="side">
+    <section class="card quick-card">
+      <div class="card-title-row">
+        <h2 class="card-title">Schnellauswahl</h2>
+        <a class="link-small" href="{{ url_for('lebensmittel') }}">Alle anzeigen</a>
+      </div>
+      <p class="muted small only-desktop">
+        {% if has_history %}Zuletzt verwendete Lebensmittel mit einem Klick erneut eintragen.{% else %}Deine Lebensmittel mit einem Klick eintragen.{% endif %}
+      </p>
+      <div class="chips">
+        {% for item in quick %}
+          <form action="{{ url_for('add_log') }}" method="post">
+            <input type="hidden" name="date" value="{{ current_date }}">
+            <input type="hidden" name="food_id" value="{{ item.id }}">
+            <input type="hidden" name="meal" value="{{ item.meal }}">
+            <input type="hidden" name="amount" value="{{ item.amount }}">
+            <button type="submit" class="chip" title="{{ item.amount }} g · {{ item.meal }}">+ {{ item.name }}</button>
+          </form>
+        {% else %}
+          <p class="muted small">Noch keine Lebensmittel angelegt.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card sheet" id="add-sheet" aria-label="Mahlzeit erfassen">
+      <div class="card-title-row">
+        <h2 class="card-title">Mahlzeit erfassen</h2>
+        <a class="icon-btn sm only-mobile" href="{{ url_for('index', date=current_date) }}" aria-label="Schließen"><i class="bi bi-x-lg"></i></a>
+      </div>
+      <form action="{{ url_for('add_log') }}" method="post" id="add-form" autocomplete="off">
+        <input type="hidden" name="date" value="{{ current_date }}">
+        <label class="field">
+          <span>Lebensmittel</span>
+          <input type="text" name="food_name" id="food-input" list="food-list"
+                 placeholder="Gespeichertes Lebensmittel suchen …" required>
+          <datalist id="food-list">
+            {% for f in foods_json %}<option value="{{ f.name }}">{{ f.kcal }} kcal / 100 g</option>{% endfor %}
+          </datalist>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Menge (g)</span>
+            <input type="number" name="amount" id="amount-input" value="100" min="1" max="10000" inputmode="numeric" required>
+          </label>
+          <label class="field">
+            <span>Mahlzeit</span>
+            <select name="meal" id="meal-select">
+              {% for m in meal_names %}<option value="{{ m }}" {{ 'selected' if m == selected_meal }}>{{ m }}</option>{% endfor %}
+            </select>
+          </label>
+        </div>
+        <p class="preview">Kalorien und Protein werden beim Hinzufügen automatisch berechnet.</p>
+        <button type="submit" class="btn btn-primary block">Zur Tagesübersicht hinzufügen</button>
+        <p class="muted small hint">Nicht dabei? <a href="{{ url_for('lebensmittel') }}">Neues Lebensmittel anlegen</a></p>
+      </form>
+    </section>
+  </aside>
+</div>
+
+<a class="sheet-backdrop" href="{{ url_for('index', date=current_date) }}" aria-label="Schließen"></a>
 {% endblock %}

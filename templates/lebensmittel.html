@@ -2,12 +2,94 @@
 {% block title %}Lebensmittel{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-head">
   <div>
-    <p class="todays-date">{{ total }} gespeichert</p>
+    <p class="eyebrow">{{ total }} gespeichert</p>
     <h1>{% if foods|length != total or query %}Suchergebnisse{% else %}Meine Lebensmittel{% endif %}</h1>
     <p class="muted only-desktop">Einmal angelegt, stehen deine Lebensmittel an jedem Tag in der Schnellauswahl zur Verfügung.</p>
   </div>
 </div>
 
+<div class="foods-grid">
+  <section class="card sheet" id="new-food-sheet" aria-label="Lebensmittel verwalten">
+    <div class="card-title-row">
+      <h2 class="card-title">{% if edit_item %}Lebensmittel bearbeiten{% else %}Neues Lebensmittel anlegen{% endif %}</h2>
+      <a class="icon-btn sm only-mobile" href="{{ url_for('lebensmittel', q=query or None) }}" aria-label="Schließen"><i class="bi bi-x-lg"></i></a>
+    </div>
+    <form action="{% if edit_item %}{{ url_for('edit_food', food_id=edit_item.id) }}{% else %}{{ url_for('add_food') }}{% endif %}" method="post" autocomplete="off">
+      <label class="field">
+        <span>Bezeichnung</span>
+        <input type="text" name="name" value="{{ edit_item.name if edit_item else '' }}" placeholder="z. B. Skyr natur" maxlength="100" required>
+      </label>
+      <p class="field-label">Nährwerte pro 100 g</p>
+      <div class="field-row">
+        <label class="field">
+          <span>Kalorien (kcal)</span>
+          <input type="number" name="calories" value="{{ edit_item.calories if edit_item else '' }}" placeholder="0" min="0" max="1000" step="1" inputmode="numeric" required>
+        </label>
+        <label class="field">
+          <span>Protein (g)</span>
+          <input type="number" name="protein" value="{{ edit_item.protein if edit_item else '' }}" placeholder="0" min="0" max="100" step="0.1" inputmode="decimal" required>
+        </label>
+      </div>
+      <label class="field">
+        <span>Standardportion (g, optional)</span>
+        <input type="number" name="default_portion" value="{{ edit_item.default_portion if edit_item and edit_item.default_portion else '' }}" placeholder="z. B. 150" min="1" max="5000" step="1" inputmode="numeric">
+      </label>
+      <div class="dialog-actions">
+        {% if edit_item %}
+          <a href="{{ url_for('lebensmittel', q=query or None) }}" class="btn btn-ghost">Abbrechen</a>
+          <button type="submit" class="btn btn-primary">Änderungen speichern</button>
+        {% else %}
+          <button type="submit" class="btn btn-primary block">Lebensmittel speichern</button>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <section class="card list-card">
+    <div class="list-head">
+      <h2 class="card-title">Gespeichert <span class="muted">({{ foods|length }})</span></h2>
+      <div class="search-row">
+        <form action="{{ url_for('lebensmittel') }}" method="get" class="search-form" role="search">
+          <i class="bi bi-search"></i>
+          <input type="search" name="q" id="food-search" value="{{ query }}" placeholder="Suchen …" aria-label="Lebensmittel durchsuchen" enterkeyhint="search">
+        </form>
+        <a class="btn btn-accent only-mobile" href="#new-food-sheet"><i class="bi bi-plus-lg"></i> Neu</a>
+      </div>
+    </div>
+
+    <div class="food-list" id="food-list-box">
+      <div class="food-row food-header">
+        <span>Lebensmittel</span><span class="r">kcal / 100 g</span><span class="r">Protein / 100 g</span><span class="r">Portion</span><span class="r">Aktionen</span>
+      </div>
+      {% for item in foods %}
+        <div class="food-row">
+          <div class="food-name">
+            <strong>{{ item.name }}</strong>
+            <span class="muted small only-mobile">
+              <span class="kcal">{{ item.calories|de_int }} kcal</span> · <span class="prot">{{ item.protein|de_dec }} g</span> · pro 100 g
+            </span>
+          </div>
+          <span class="num kcal r only-desktop">{{ item.calories|de_int }}</span>
+          <span class="num prot r only-desktop">{{ item.protein|de_dec }} g</span>
+          <span class="muted r only-desktop">{% if item.default_portion %}{{ item.default_portion }} g{% else %}–{% endif %}</span>
+          <div class="food-actions">
+            <a class="btn btn-ghost sm log-btn" href="{{ url_for('eintragen', food_id=item.id) }}"
+               aria-label="{{ item.name }} eintragen">
+              <span class="only-desktop">Eintragen</span><i class="bi bi-plus-lg only-mobile"></i>
+            </a>
+            <a href="{{ url_for('edit_food', food_id=item.id) }}" class="icon-btn sm" title="Bearbeiten" aria-label="{{ item.name }} bearbeiten"><i class="bi bi-pencil"></i></a>
+            <a href="{{ url_for('delete_food', food_id=item.id) }}" class="icon-btn sm" title="Löschen" aria-label="{{ item.name }} löschen"><i class="bi bi-trash"></i></a>
+          </div>
+        </div>
+      {% endfor %}
+      {% if not foods %}<p class="empty">
+        {% if total == 0 %}Noch keine Lebensmittel gespeichert.{% else %}Keine Lebensmittel gefunden{% if query %} für „{{ query }}“{% endif %}.{% endif %}
+      </p>{% endif %}
+    </div>
+  </section>
+</div>
+
+<a class="sheet-backdrop" href="{{ url_for('lebensmittel', q=query or None) }}" aria-label="Schließen"></a>
 {% endblock %}
