@@ -2,6 +2,100 @@
 {% block title %}Profil{% endblock %}
 
 {% block content %}
-<h1>Profil</h1>
-<p>Platzhalter für Profildaten.</p>
+<div class="narrow">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Einstellungen</p>
+      <h1>Profil</h1>
+    </div>
+  </div>
+
+  <form id="profile-form" action="{{ url_for('profil') }}" method="post">
+    <section class="card form-card goals-card">
+      <h2 class="card-title">Tagesziele</h2>
+      <div class="field-row">
+        <label class="field">
+          <span>Kalorienziel (kcal)</span>
+          <input class="goal-kcal" type="number" name="target_calories" min="1" max="10000" step="1"
+                 value="{{ v.target_calories }}" required>
+        </label>
+        <label class="field">
+          <span>Proteinziel (g)</span>
+          <input class="goal-prot" type="number" name="target_protein" min="1" max="500" step="1"
+                 value="{{ v.target_protein }}" required>
+        </label>
+      </div>
+
+      {% if suggestion %}
+        <div class="suggestion">
+          <p class="muted">
+            Vorschlag basierend auf deinen Daten:
+            <strong class="kcal">{{ suggestion.kcal|de_int }} kcal</strong> ·
+            <strong class="prot">{{ suggestion.protein|de_dec }} g Protein</strong>
+          </p>
+          <button class="btn sm btn-ghost" type="submit"
+                  formaction="{{ url_for('profil_vorschlag') }}" formmethod="post">
+            Vorschlag übernehmen
+          </button>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card form-card">
+      <div class="profile-head">
+        <div class="avatar">{{ v.name|initials }}</div>
+        <div>
+          <h2 class="card-title">{{ v.name }}</h2>
+          <p class="muted">Persönliche Daten &amp; Aktivität</p>
+        </div>
+      </div>
+
+      <label class="field">
+        <span>Name</span>
+        <input type="text" name="name" maxlength="100" value="{{ v.name }}" required>
+      </label>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>Alter</span>
+          <input type="number" name="age" min="10" max="120" step="1" value="{{ v.age }}" required>
+        </label>
+        <label class="field">
+          <span>Größe (cm)</span>
+          <input type="number" name="height" min="100" max="250" step="1" value="{{ v.height }}" required>
+        </label>
+        <label class="field">
+          <span>Gewicht (kg)</span>
+          <input type="number" name="weight" min="30" max="300" step="0.1" value="{{ v.weight }}" required>
+        </label>
+        <label class="field span-2">
+          <span>Geschlecht</span>
+          <select name="gender">
+            {% for g in genders %}
+              <option value="{{ g }}" {{ 'selected' if v.gender == g }}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <fieldset class="activity">
+        <legend>Aktivitätslevel</legend>
+        <div class="radio-cards">
+          {% for label, desc in activities %}
+            <label class="radio-card">
+              <input type="radio" name="activity" value="{{ label }}"
+                     {{ 'checked' if v.activity == label }}>
+              <span>
+                <strong>{{ label }}</strong>
+                <small>{{ desc }}</small>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    </section>
+
+    <button class="btn btn-primary save-btn" type="submit">Speichern</button>
+  </form>
+</div>
 {% endblock %}
