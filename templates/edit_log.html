@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Eintrag bearbeiten{% endblock %}
+
+{% block content %}
+  <div class="narrow">
+    <a class="back-link" href="{{ url_for('index', date=log.date) }}">
+      <i class="bi bi-arrow-left"></i><span>Zurück zur Tagesübersicht</span>
+    </a>
+
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Tagesprotokoll</p>
+        <h1>{{ log.name }}</h1>
+      </div>
+    </div>
+
+    <div class="card form-card">
+      <form method="post" action="{{ url_for('edit_log', log_id=log.id) }}">
+        <label class="field">
+          <span>Mahlzeit</span>
+          <select name="meal">
+            {% for m in meal_names %}
+              <option value="{{ m }}" {{ 'selected' if v.meal == m else '' }}>{{ m }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Menge (g)</span>
+          <input type="number" name="amount" min="1" max="10000" step="1" value="{{ v.amount }}" required>
+        </label>
+
+        {% if preview %}
+          <div class="preview">
+            Vorschau: <b class="kcal">{{ preview.kcal | de_int }} kcal</b> ·
+            <b class="prot">{{ preview.protein | de_dec }} g Protein</b>
+          </div>
+        {% endif %}
+
+        <div class="dialog-actions">
+          <a class="btn btn-ghost" href="{{ url_for('index', date=log.date) }}">Abbrechen</a>
+          <button class="btn btn-primary" type="submit">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -123,6 +123,22 @@ def get_food(food_id):
     return row
 
 
+def get_log_entry(log_id):
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    cursor.execute(
+        """SELECT l.id, l.food_id, l.meal, l.amount_g, l.date,
+                  f.name, f.calories, f.protein
+           FROM daily_log l
+           JOIN food f ON f.id = l.food_id
+           WHERE l.id = %s""",
+        (log_id,),
+    )
+    row = cursor.fetchone()
+    cursor.close()
+    return row
+
+
 def validate_food_form(form_data, exclude_id=None):
     name = form_data.get('name', '').strip()
     calories = parse_int(form_data.get('calories'))
@@ -601,18 +617,91 @@ def add_log():
 
 @app.route('/edit_log/<int:log_id>', methods=['GET', 'POST'])
 def edit_log(log_id):
+    entry = get_log_entry(log_id)
+    if entry is None:
+        abort(404)
+
+    log_date = entry['date']
+    log_date_str = log_date.isoformat() if hasattr(log_date, 'isoformat') else str(log_date)
+
+    values = {
+        'meal': entry['meal'],
+        'amount': entry['amount_g'],
+    }
+
+    if request.method == 'POST':
+        form_data = request.form
+        amount, error = validate_log_fields(form_data.get('meal'), form_data.get('amount'))
+        values.update({
+            'meal': form_data.get('meal') or entry['meal'],
+            'amount': form_data.get('amount') if form_data.get('amount') is not None else entry['amount_g'],
+        })
+        if error:
+            flash(f'Fehler beim Aktualisieren: {error}', 'danger')
+        else:
+            db = get_db()
+            cursor = db.cursor()
+            cursor.execute(
+                "UPDATE daily_log SET meal = %s, amount_g = %s WHERE id = %s",
+                (form_data['meal'], amount, log_id),
+            )
+            db.commit()
+            cursor.close()
+            flash(
+                f'{entry["name"]} ({amount} g) in {form_data["meal"]} aktualisiert – '
+                f'{de_int(calc_kcal(entry["calories"], amount))} kcal, '
+                f'{de_dec(calc_protein(entry["protein"], amount))} g Protein.',
+                'success',
+            )
+            return redirect(url_for('index', date=log_date_str))
+
+    amount_for_preview = parse_int(values['amount']) or entry['amount_g']
+    preview = {
+        'kcal': calc_kcal(entry['calories'], amount_for_preview),
+        'protein': calc_protein(entry['protein'], amount_for_preview),
+    }
+
     return render_template(
         'edit_log.html',
-        log={'id': log_id, 'name': '', 'date': date.today().isoformat()},
-        v={'meal': meals[0], 'amount': 100},
+        log={
+            'id': entry['id'],
+            'name': entry['name'],
+            'calories': entry['calories'],
+            'protein': entry['protein'],
+            'date': log_date_str,
+        },
+        v=values,
         meal_names=meals,
-        preview=None,
+        preview=preview,
     )
 
 
 @app.route('/delete_log/<int:log_id>', methods=['GET', 'POST'])
 def delete_log(log_id):
-    return render_template('delete_log.html', food=None, used=0, log_id=log_id)
+    entry = get_log_entry(log_id)
+    if entry is None:
+        abort(404)
+
+    log_date = entry['date']
+    log_date_str = log_date.isoformat() if hasattr(log_date, 'isoformat') else str(log_date)
+
+    if request.method == 'GET':
+        return render_template(
+            'delete_log.html',
+            log=entry,
+            food=None,
+            used=0,
+            log_id=log_id,
+            back_date=log_date_str,
+        )
+
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute("DELETE FROM daily_log WHERE id = %s", (log_id,))
+    db.commit()
+    cursor.close()
+    flash(f'{entry["name"]} ({entry["amount_g"]} g) wurde aus dem Tagesprotokoll entfernt.', 'success')
+    return redirect(url_for('index', date=log_date_str))
 
 
 if __name__ == '__main__':
