@@ -32,7 +32,9 @@
       <span class="only-desktop unit">kcal gegessen</span>
       <span class="only-mobile unit">/ {{ kcal.target|de_int }}</span>
     </div>
-    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ kcal.bar }}"><span style="width: {{ kcal.bar }}%"></span></div>
+    <div class="bar progress" role="progressbar" aria-label="Kalorienziel Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ kcal.bar }}">
+      <span class="progress-bar" style="width: {{ kcal.bar }}%"></span>
+    </div>
     <div class="stat-foot">
       <span class="only-desktop">{{ kcal.pct }} % erreicht</span>
       <span>{% if kcal.over %}{{ (-kcal.diff)|de_int }} kcal über Ziel{% else %}noch {{ kcal.diff|de_int }} kcal{% endif %}</span>
@@ -49,7 +51,9 @@
       <span class="only-desktop unit">gegessen</span>
       <span class="only-mobile unit">/ {{ prot.target|de_int }}</span>
     </div>
-    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ prot.bar }}"><span style="width: {{ prot.bar }}%"></span></div>
+    <div class="bar progress" role="progressbar" aria-label="Proteinziel Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ prot.bar }}">
+      <span class="progress-bar" style="width: {{ prot.bar }}%"></span>
+    </div>
     <div class="stat-foot">
       <span class="only-desktop">{{ prot.pct }} % erreicht</span>
       <span>{% if prot.over %}{{ (-prot.diff)|de_dec }} g über Ziel{% else %}noch {{ prot.diff|de_dec }} g{% endif %}</span>
@@ -128,8 +132,9 @@
       <form action="{{ url_for('add_log') }}" method="post" id="add-form" autocomplete="off">
         <input type="hidden" name="date" value="{{ current_date }}">
         <label class="field">
-          <span>Lebensmittel</span>
+          <span class="form-label m-0">Lebensmittel</span>
           <input type="text" name="food_name" id="food-input" list="food-list"
+                 class="form-control app-input"
                  placeholder="Gespeichertes Lebensmittel suchen …" required>
           <datalist id="food-list">
             {% for f in foods_json %}<option value="{{ f.name }}">{{ f.kcal }} kcal / 100 g</option>{% endfor %}
@@ -137,12 +142,13 @@
         </label>
         <div class="field-row">
           <label class="field">
-            <span>Menge (g)</span>
-            <input type="number" name="amount" id="amount-input" value="100" min="1" max="10000" inputmode="numeric" required>
+            <span class="form-label m-0">Menge (g)</span>
+            <input type="number" name="amount" id="amount-input" value="100" min="1" max="10000"
+                   class="form-control app-input" inputmode="numeric" required>
           </label>
           <label class="field">
-            <span>Mahlzeit</span>
-            <select name="meal" id="meal-select">
+            <span class="form-label m-0">Mahlzeit</span>
+            <select name="meal" id="meal-select" class="form-select app-input">
               {% for m in meal_names %}<option value="{{ m }}" {{ 'selected' if m == selected_meal }}>{{ m }}</option>{% endfor %}
             </select>
           </label>
