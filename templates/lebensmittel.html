@@ -18,23 +18,27 @@
     </div>
     <form action="{% if edit_item %}{{ url_for('edit_food', food_id=edit_item.id) }}{% else %}{{ url_for('add_food') }}{% endif %}" method="post" autocomplete="off">
       <label class="field">
-        <span>Bezeichnung</span>
-        <input type="text" name="name" value="{{ edit_item.name if edit_item else '' }}" placeholder="z. B. Skyr natur" maxlength="100" required>
+        <span class="form-label m-0">Bezeichnung</span>
+        <input type="text" name="name" value="{{ edit_item.name if edit_item else '' }}"
+               class="form-control app-input" placeholder="z. B. Skyr natur" maxlength="100" required>
       </label>
       <p class="field-label">Nährwerte pro 100 g</p>
       <div class="field-row">
         <label class="field">
-          <span>Kalorien (kcal)</span>
-          <input type="number" name="calories" value="{{ edit_item.calories if edit_item else '' }}" placeholder="0" min="0" max="1000" step="1" inputmode="numeric" required>
+          <span class="form-label m-0">Kalorien (kcal)</span>
+          <input type="number" name="calories" value="{{ edit_item.calories if edit_item else '' }}"
+                 class="form-control app-input" placeholder="0" min="0" max="1000" step="1" inputmode="numeric" required>
         </label>
         <label class="field">
-          <span>Protein (g)</span>
-          <input type="number" name="protein" value="{{ edit_item.protein if edit_item else '' }}" placeholder="0" min="0" max="100" step="0.1" inputmode="decimal" required>
+          <span class="form-label m-0">Protein (g)</span>
+          <input type="number" name="protein" value="{{ edit_item.protein if edit_item else '' }}"
+                 class="form-control app-input" placeholder="0" min="0" max="100" step="0.1" inputmode="decimal" required>
         </label>
       </div>
       <label class="field">
-        <span>Standardportion (g, optional)</span>
-        <input type="number" name="default_portion" value="{{ edit_item.default_portion if edit_item and edit_item.default_portion else '' }}" placeholder="z. B. 150" min="1" max="5000" step="1" inputmode="numeric">
+        <span class="form-label m-0">Standardportion (g, optional)</span>
+        <input type="number" name="default_portion" value="{{ edit_item.default_portion if edit_item and edit_item.default_portion else '' }}"
+               class="form-control app-input" placeholder="z. B. 150" min="1" max="5000" step="1" inputmode="numeric">
       </label>
       <div class="dialog-actions">
         {% if edit_item %}
@@ -53,7 +57,8 @@
       <div class="search-row">
         <form action="{{ url_for('lebensmittel') }}" method="get" class="search-form" role="search">
           <i class="bi bi-search"></i>
-          <input type="search" name="q" id="food-search" value="{{ query }}" placeholder="Suchen …" aria-label="Lebensmittel durchsuchen" enterkeyhint="search">
+          <input type="search" name="q" id="food-search" value="{{ query }}"
+                 class="form-control app-input" placeholder="Suchen …" aria-label="Lebensmittel durchsuchen" enterkeyhint="search">
         </form>
         <a class="btn btn-accent only-mobile" href="#new-food-sheet"><i class="bi bi-plus-lg"></i> Neu</a>
       </div>
