@@ -24,8 +24,9 @@
         <input type="hidden" name="q" value="{{ q }}">
       {% else %}
         <label class="field">
-          <span>Lebensmittel</span>
-          <input type="text" name="food_name" list="add-food-list" placeholder="Gespeichertes Lebensmittel suchen …" required>
+          <span class="form-label m-0">Lebensmittel</span>
+          <input type="text" name="food_name" list="add-food-list" class="form-control app-input"
+                 placeholder="Gespeichertes Lebensmittel suchen …" required>
           <datalist id="add-food-list">
             {% for item in foods %}<option value="{{ item.name }}">{{ item.calories }} kcal / 100 g</option>{% endfor %}
           </datalist>
@@ -34,20 +35,21 @@
 
       <div class="field-row">
         <label class="field">
-          <span>Menge (g)</span>
-          <input type="number" name="amount" value="{{ amount or 100 }}" min="1" max="10000" inputmode="numeric" required>
+          <span class="form-label m-0">Menge (g)</span>
+          <input type="number" name="amount" value="{{ amount or 100 }}" min="1" max="10000"
+                 class="form-control app-input" inputmode="numeric" required>
         </label>
         <label class="field">
-          <span>Mahlzeit</span>
-          <select name="meal">
+          <span class="form-label m-0">Mahlzeit</span>
+          <select name="meal" class="form-select app-input">
             {% for m in meal_names %}<option value="{{ m }}" {{ 'selected' if m == selected_meal }}>{{ m }}</option>{% endfor %}
           </select>
         </label>
       </div>
 
       <label class="field">
-        <span>Datum</span>
-        <input type="date" name="date" value="{{ log_date }}" required>
+        <span class="form-label m-0">Datum</span>
+        <input type="date" name="date" value="{{ log_date }}" class="form-control app-input" required>
       </label>
 
       {% if preview %}
