@@ -18,8 +18,8 @@
     <div class="card form-card">
       <form method="post" action="{{ url_for('edit_log', log_id=log.id) }}">
         <label class="field">
-          <span>Mahlzeit</span>
-          <select name="meal">
+          <span class="form-label m-0">Mahlzeit</span>
+          <select class="form-select app-input" name="meal">
             {% for m in meal_names %}
               <option value="{{ m }}" {{ 'selected' if v.meal == m else '' }}>{{ m }}</option>
             {% endfor %}
@@ -27,8 +27,8 @@
         </label>
 
         <label class="field">
-          <span>Menge (g)</span>
-          <input type="number" name="amount" min="1" max="10000" step="1" value="{{ v.amount }}" required>
+          <span class="form-label m-0">Menge (g)</span>
+          <input class="form-control app-input" type="number" name="amount" min="1" max="10000" step="1" value="{{ v.amount }}" required>
         </label>
 
         {% if preview %}
