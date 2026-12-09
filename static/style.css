@@ -21,7 +21,9 @@
   --shadow: 0 1px 2px rgba(38, 35, 63, .04), 0 4px 14px rgba(38, 35, 63, .04);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -106,6 +108,11 @@ a {
   text-decoration: none;
   font-weight: 800;
   font-size: 16px;
+  color: var(--ink);
+}
+
+.brand:hover {
+  color: var(--ink);
 }
 
 .brand i {
@@ -115,23 +122,27 @@ a {
 
 .topnav {
   display: flex;
+  flex-direction: row;
   gap: 6px;
 }
 
-.topnav a {
+.topnav a.nav-link {
   text-decoration: none;
   padding: 9px 16px;
   border-radius: 10px;
   font-weight: 600;
   font-size: 14px;
+  color: var(--ink);
 }
 
-.topnav a:hover {
+.topnav a.nav-link:hover {
   background: #f4f1fc;
+  color: var(--ink);
 }
 
-.topnav a.active {
+.topnav a.nav-link.active {
   background: var(--accent);
+  color: var(--ink);
 }
 
 .bottomnav {
@@ -186,6 +197,7 @@ a {
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -.2px;
+  color: var(--ink);
 }
 
 .card-title-row {
@@ -236,32 +248,51 @@ a {
 
 .btn-primary {
   background: var(--accent);
+  border-color: transparent;
 }
 
-.btn-primary:hover {
+.btn-primary:hover,
+.btn-primary:focus-visible {
   background: var(--accent-strong);
+  border-color: transparent;
+  color: var(--ink);
 }
 
 .btn-accent {
   background: var(--accent);
+  border-color: transparent;
+  color: var(--ink);
+}
+
+.btn-accent:hover {
+  background: var(--accent-strong);
+  color: var(--ink);
 }
 
 .btn-ghost {
   background: #fff;
   border-color: var(--border);
+  color: var(--ink);
 }
 
-.btn-ghost:hover {
+.btn-ghost:hover,
+.btn-ghost:focus-visible {
   background: #f7f4fd;
+  border-color: var(--border);
+  color: var(--ink);
 }
 
 .btn-danger {
   background: var(--danger);
+  border-color: var(--danger);
   color: #fff;
 }
 
-.btn-danger:hover {
+.btn-danger:hover,
+.btn-danger:focus-visible {
   background: #8f1e18;
+  border-color: #8f1e18;
+  color: #fff;
 }
 
 .btn.is-disabled {
@@ -367,36 +398,37 @@ a {
   color: var(--prot);
 }
 
-.bar {
+.bar.progress {
   height: 12px;
   border-radius: 99px;
   overflow: hidden;
+  box-shadow: none;
 }
 
-.bar span {
+.bar.progress .progress-bar {
   display: block;
   height: 100%;
   border-radius: 99px;
   transition: width .4s ease;
 }
 
-.stat-kcal .bar {
+.stat-kcal .bar.progress {
   background: var(--kcal-track);
 }
 
-.stat-kcal .bar span {
+.stat-kcal .bar.progress .progress-bar {
   background: var(--kcal-bar);
 }
 
-.stat-prot .bar {
+.stat-prot .bar.progress {
   background: var(--prot-track);
 }
 
-.stat-prot .bar span {
+.stat-prot .bar.progress .progress-bar {
   background: var(--prot-bar);
 }
 
-.stat.over .bar span {
+.stat.over .bar.progress .progress-bar {
   background: repeating-linear-gradient(45deg, #e0654a, #e0654a 8px, #e98a74 8px, #e98a74 16px);
 }
 
@@ -563,6 +595,8 @@ a {
   grid-column: span 2;
 }
 
+.form-control.app-input,
+.form-select.app-input,
 input[type=text],
 input[type=number],
 input[type=search],
@@ -576,13 +610,17 @@ select {
   background: #fff;
   color: var(--ink);
   min-height: 44px;
+  box-shadow: none;
 }
 
+.form-control.app-input:focus,
+.form-select.app-input:focus,
 input:focus,
 select:focus {
   outline: 2px solid #9c86e0;
   outline-offset: 1px;
   border-color: transparent;
+  box-shadow: none;
 }
 
 input::placeholder {
@@ -620,13 +658,13 @@ input::placeholder {
 }
 
 .goal-kcal {
-  color: var(--kcal);
+  color: var(--kcal) !important;
   border-color: var(--kcal-bar) !important;
   border-width: 2px !important;
 }
 
 .goal-prot {
-  color: var(--prot);
+  color: var(--prot) !important;
   border-color: var(--prot-bar) !important;
   border-width: 2px !important;
 }
@@ -910,7 +948,7 @@ input::placeholder {
   width: min(400px, calc(100vw - 32px));
 }
 
-.feedback {
+.feedback.alert {
   display: flex;
   gap: 10px;
   align-items: flex-start;
@@ -926,13 +964,13 @@ input::placeholder {
   margin-top: 2px;
 }
 
-.feedback.success {
+.feedback.alert-success {
   background: var(--success-bg);
   color: var(--success);
   border: 1px solid #b9e2c9;
 }
 
-.feedback.danger {
+.feedback.alert-danger {
   background: var(--danger-bg);
   color: var(--danger);
   border: 1px solid #f5bdb7;
@@ -1295,7 +1333,9 @@ input::placeholder {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
   }
