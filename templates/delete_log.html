@@ -1,29 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Löschen bestätigen{% endblock %}
+
+{% block title %}Eintrag löschen{% endblock %}
 
 {% block content %}
-<div class="narrow">
-  <div class="page-head"><div><h1>Bist du sicher?</h1></div></div>
-  <section class="card form-card">
-    {% if food %}
-      <p>„<strong>{{ food.name }}</strong>“ wirklich löschen?
-        {% if used %}Dabei {% if used == 1 %}wird der zugehörige Eintrag{% else %}werden {{ used }} zugehörige Einträge{% endif %} in der Tagesübersicht ebenfalls entfernt.{% endif %}
-        Das lässt sich nicht rückgängig machen.</p>
-      <form action="{{ url_for('delete_food', food_id=food.id) }}" method="post">
-        <div class="dialog-actions left">
-          <a href="{{ url_for('lebensmittel') }}" class="btn btn-ghost">Abbrechen</a>
-          <button type="submit" class="btn btn-danger">Löschen</button>
+  <div class="narrow">
+    <a class="back-link" href="{{ url_for('index', date=log.date) }}">
+      <i class="bi bi-arrow-left"></i><span>Zurück zur Tagesübersicht</span>
+    </a>
+
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Tagesprotokoll</p>
+        <h1>Eintrag löschen</h1>
+      </div>
+    </div>
+
+    <div class="card form-card">
+      <p class="muted mb-3">
+        Möchtest du den folgenden Eintrag wirklich aus dem Tagesprotokoll entfernen?
+      </p>
+
+      <div class="preview mb-4">
+        <div><strong>{{ log.name }}</strong> · <span class="muted">{{ log.amount_g }} g</span></div>
+        <div class="mt-1">
+          <span class="muted">{{ log.meal }}</span> ·
+          <b class="kcal">{{ log.kcal | de_int }} kcal</b> ·
+          <b class="prot">{{ log.prot | de_dec }} g Protein</b>
+        </div>
+      </div>
+
+      <form method="post" action="{{ url_for('delete_log', log_id=log.id) }}">
+        <div class="dialog-actions">
+          <a class="btn btn-ghost" href="{{ url_for('index', date=log.date) }}">Abbrechen</a>
+          <button class="btn btn-danger" type="submit">Endgültig löschen</button>
         </div>
       </form>
-    {% else %}
-      <p>„<strong>{{ log.name }}</strong>“ ({{ log.amount_g }} g · {{ log.meal }}) wirklich löschen? Das lässt sich nicht rückgängig machen.</p>
-      <form action="{{ url_for('delete_log', log_id=log_id) }}" method="post">
-        <div class="dialog-actions left">
-          <a href="{{ url_for('index', date=back_date) }}" class="btn btn-ghost">Abbrechen</a>
-          <button type="submit" class="btn btn-danger">Löschen</button>
-        </div>
-      </form>
-    {% endif %}
-  </section>
-</div>
+    </div>
+  </div>
 {% endblock %}
