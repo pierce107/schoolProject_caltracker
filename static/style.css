@@ -29,6 +29,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -39,6 +40,7 @@ body {
   font-size: 15px;
   line-height: 1.45;
   min-height: 100vh;
+  overflow-x: clip;
 }
 
 h1,
@@ -323,10 +325,11 @@ a {
 }
 
 .icon-btn.sm {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-color: transparent;
   color: var(--muted);
+  font-size: 15px;
 }
 
 .icon-btn.sm:hover {
@@ -335,23 +338,41 @@ a {
 }
 
 .round-btn {
-  width: 40px;
-  height: 40px;
+  width: 56px;
+  height: 56px;
+  padding: 0;
   flex: none;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: #fff;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 0;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
+  transition: background .15s, border-color .15s, transform .05s;
+}
+
+.round-btn i,
+.round-btn svg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
 }
 
 .round-btn:hover {
   background: var(--accent);
+  border-color: var(--accent-strong);
+}
+
+.round-btn:active {
+  transform: scale(.96);
 }
 
 /* ---------- Statistics ---------- */
@@ -448,7 +469,7 @@ a {
 /* ---------- Übersicht-Layout ---------- */
 .overview-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: 20px;
   align-items: start;
 }
@@ -460,29 +481,30 @@ a {
 }
 
 .meals-card .card-title {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  font-size: 20px;
 }
 
 .meal {
-  padding-top: 6px;
+  padding-top: 8px;
 }
 
 .meal-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 10px 0;
+  gap: 14px;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
 
 .meal-head h3 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
 }
 
 .meal-sum {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -497,7 +519,7 @@ a {
   grid-template-columns: minmax(0, 1fr) 90px 64px auto;
   align-items: center;
   gap: 8px;
-  padding: 10px 0;
+  padding: 12px 0;
 }
 
 .entry-name {
@@ -745,9 +767,15 @@ input::placeholder {
 
 .search-row {
   display: flex;
+  align-items: center;
   gap: 10px;
   flex: 1;
   justify-content: flex-end;
+}
+
+.search-row .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .search-form {
@@ -759,15 +787,17 @@ input::placeholder {
 
 .search-form i {
   position: absolute;
-  left: 13px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--muted);
   pointer-events: none;
+  z-index: 2;
 }
 
-.search-form input {
-  padding-left: 38px;
+.search-form .form-control.app-input,
+.search-form input[type="search"] {
+  padding-left: 40px;
 }
 
 .food-row {
@@ -1044,8 +1074,26 @@ input::placeholder {
   }
 
   .card {
-    padding: 18px;
-    border-radius: 20px;
+    padding: 20px;
+    border-radius: 22px;
+  }
+
+  .round-btn {
+    width: 60px;
+    height: 60px;
+    font-size: 28px;
+  }
+
+  .round-btn i,
+  .round-btn svg {
+    font-size: 28px;
+  }
+  .meal-head h3 {
+    font-size: 18px;
+  }
+
+  .meal-sum {
+    font-size: 15px;
   }
 
   .bottomnav {
@@ -1140,6 +1188,9 @@ input::placeholder {
 
   .meals-card {
     order: 2;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .chip {
@@ -1227,6 +1278,7 @@ input::placeholder {
   }
 
   .list-card {
+    width: 100%;
     padding: 14px 18px;
   }
 
