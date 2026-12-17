@@ -1,11 +1,11 @@
 # Kalorien- & Proteinzähler
 
-Eine einfache Webanwendung (**Flask + MySQL/MariaDB + Bootstrap 5**) zum Verwalten eigener Lebensmittel, Erfassen von Mahlzeiten und Verfolgen täglicher Kalorien- und Proteinziele.
+Eine einfache Webanwendung (**Flask + MySQL + Bootstrap 5**) zum Verwalten eigener Lebensmittel, Erfassen von Mahlzeiten und Verfolgen täglicher Kalorien- und Proteinziele.
 
 ## Voraussetzungen
 
-- **Python 3**
-- **MySQL** oder **MariaDB**
+* **Python 3**
+* **MySQL**
 
 ## Installation & Einrichtung
 
@@ -19,12 +19,12 @@ pip install --upgrade pip
 pip install flask mysql-connector-python
 ```
 
-### 2. Datenbank & Benutzer anlegen
+### 2. MySQL starten & Datenbank anlegen
 
-MariaDB/MySQL starten (falls noch nicht aktiv):
+MySQL-Dienst starten (falls noch nicht aktiv):
 
 ```bash
-sudo systemctl start mariadb
+sudo systemctl start mysql
 ```
 
 Mit `sudo mysql` anmelden und folgende Befehle ausführen:
@@ -86,7 +86,7 @@ EXIT;
 
 ### 4. Zugangsdaten in `app.py` prüfen
 
-In `get_db()` müssen die Zugangsdaten mit dem angelegten Benutzer übereinstimmen:
+In `get_db()` müssen die Zugangsdaten mit dem angelegten MySQL-Benutzer übereinstimmen:
 
 ```python
 def get_db():
