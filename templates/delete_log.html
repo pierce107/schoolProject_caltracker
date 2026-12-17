@@ -1,40 +1,83 @@
 {% extends "base.html" %}
 
-{% block title %}Eintrag löschen{% endblock %}
+{% block title %}
+  {% if food %}Lebensmittel löschen{% else %}Eintrag löschen{% endif %}
+{% endblock %}
 
 {% block content %}
   <div class="narrow">
-    <a class="back-link" href="{{ url_for('index', date=log.date) }}">
-      <i class="bi bi-arrow-left"></i><span>Zurück zur Tagesübersicht</span>
-    </a>
+    {% if food %}
+      <a class="back-link" href="{{ url_for('lebensmittel') }}">
+        <i class="bi bi-arrow-left"></i><span>Zurück zu Lebensmittel</span>
+      </a>
 
-    <div class="page-head">
-      <div>
-        <p class="eyebrow">Tagesprotokoll</p>
-        <h1>Eintrag löschen</h1>
-      </div>
-    </div>
-
-    <div class="card form-card">
-      <p class="muted mb-3">
-        Möchtest du den folgenden Eintrag wirklich aus dem Tagesprotokoll entfernen?
-      </p>
-
-      <div class="preview mb-4">
-        <div><strong>{{ log.name }}</strong> · <span class="muted">{{ log.amount_g }} g</span></div>
-        <div class="mt-1">
-          <span class="muted">{{ log.meal }}</span> ·
-          <b class="kcal">{{ log.kcal | de_int }} kcal</b> ·
-          <b class="prot">{{ log.prot | de_dec }} g Protein</b>
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Lebensmittelverwaltung</p>
+          <h1>Lebensmittel löschen</h1>
         </div>
       </div>
 
-      <form method="post" action="{{ url_for('delete_log', log_id=log.id) }}">
-        <div class="dialog-actions">
-          <a class="btn btn-ghost" href="{{ url_for('index', date=log.date) }}">Abbrechen</a>
-          <button class="btn btn-danger" type="submit">Endgültig löschen</button>
+      <div class="card form-card">
+        <p class="muted mb-3">
+          Möchtest du das folgende Lebensmittel wirklich endgültig löschen?
+        </p>
+
+        <div class="preview mb-3">
+          <div><strong>{{ food.name }}</strong></div>
+          <div class="mt-1">
+            <b class="kcal">{{ food.calories | de_int }} kcal</b> ·
+            <b class="prot">{{ food.protein | de_dec }} g Protein</b>
+            <span class="muted">pro 100 g</span>
+          </div>
         </div>
-      </form>
-    </div>
+
+        {% if used and used > 0 %}
+          <p class="muted mb-4">
+            Hinweis: Dieses Lebensmittel ist aktuell in <strong>{{ used }}</strong> Tageseintrag/Tageseinträgen enthalten und wird dort ebenfalls entfernt.
+          </p>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('delete_food', food_id=food.id) }}">
+          <div class="dialog-actions">
+            <a class="btn btn-ghost" href="{{ url_for('lebensmittel') }}">Abbrechen</a>
+            <button class="btn btn-danger" type="submit">Endgültig löschen</button>
+          </div>
+        </form>
+      </div>
+    {% else %}
+      <a class="back-link" href="{{ url_for('index', date=log.date) }}">
+        <i class="bi bi-arrow-left"></i><span>Zurück zur Tagesübersicht</span>
+      </a>
+
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Tagesprotokoll</p>
+          <h1>Eintrag löschen</h1>
+        </div>
+      </div>
+
+      <div class="card form-card">
+        <p class="muted mb-3">
+          Möchtest du den folgenden Eintrag wirklich aus dem Tagesprotokoll entfernen?
+        </p>
+
+        <div class="preview mb-4">
+          <div><strong>{{ log.name }}</strong> · <span class="muted">{{ log.amount_g }} g</span></div>
+          <div class="mt-1">
+            <span class="muted">{{ log.meal }}</span> ·
+            <b class="kcal">{{ log.kcal | de_int }} kcal</b> ·
+            <b class="prot">{{ log.prot | de_dec }} g Protein</b>
+          </div>
+        </div>
+
+        <form method="post" action="{{ url_for('delete_log', log_id=log.id) }}">
+          <div class="dialog-actions">
+            <a class="btn btn-ghost" href="{{ url_for('index', date=log.date) }}">Abbrechen</a>
+            <button class="btn btn-danger" type="submit">Endgültig löschen</button>
+          </div>
+        </form>
+      </div>
+    {% endif %}
   </div>
 {% endblock %}
