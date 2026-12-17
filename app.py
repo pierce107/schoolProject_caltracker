@@ -34,10 +34,10 @@ protein_per_kg = {'Wenig aktiv': 1.6, 'Mäßig aktiv': 1.8, 'Sehr aktiv': 2.0}
 def get_db():
     if 'db' not in g:
         g.db = mysql.connector.connect(
-            host=db_host,
-            user=db_user,
-            password=db_pass,
-            database=db_name,
+            host='localhost',
+            user='caluser',
+            password='calpass123',
+            database='meine_datenbank',
             charset='utf8mb4',
         )
     return g.db

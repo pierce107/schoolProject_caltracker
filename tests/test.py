@@ -6,9 +6,9 @@ import app as caltracker_app
 def _connect_db():
     return mysql.connector.connect(
         host=caltracker_app.db_host,
-        user=caltracker_app.db_user,
-        password=caltracker_app.db_pass,
-        database=caltracker_app.db_name,
+        user="caluser",
+        password="calpass123",
+        database="meine_datenbank",
         charset="utf8mb4",
     )
 
